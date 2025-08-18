@@ -9,15 +9,15 @@ export default function Login() {
   const fazerLogin = async () => {
     try {
       const res = await axios.post('http://localhost:3001/auth/login', {
-        email,
-        senha,
+        username: email,
+        password: senha,
       });
 
       console.log('Login realizado com sucesso', res.data);
-      localStorage.setItem('token', res.data.token);
+      localStorage.setItem('token', res.data.access_token);
 
       setErro('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Erro ao fazer login:', err);
       setErro('E-mail ou senha inválidos');
     }
