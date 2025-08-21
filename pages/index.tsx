@@ -17,33 +17,76 @@ export default function Home() {
   const API_URL = 'http://localhost:3001/tarefas';
 
   const carregar = async () => {
-    const res = await axios.get(API_URL);
-    setTarefas(res.data);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.get(API_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setTarefas(res.data);
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao carregar tarefas. Faça login novamente.");
+      window.location.href = "/login";
+    }
   };
 
   const adicionar = async () => {
     if (!descricao.trim()) return;
-    await axios.post(API_URL, { descricao });
-    setDescricao('');
-    carregar();
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(API_URL, { descricao }, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setDescricao('');
+      carregar();
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao adicionar tarefa. Faça login novamente.");
+    }
   };
 
   const alternar = async (id: number) => {
-    await axios.patch(`${API_URL}/${id}`);
-    carregar();
+    try {
+      const token = localStorage.getItem("token");
+      await axios.patch(`${API_URL}/${id}`, {}, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      carregar();
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao atualizar tarefa.");
+    }
   };
 
   const remover = async (id: number) => {
-    await axios.delete(`${API_URL}/${id}`);
-    carregar();
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(`${API_URL}/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      carregar();
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao remover tarefa.");
+    }
   };
 
   const salvarEdicao = async (id: number) => {
     if (!novaDescricao.trim()) return;
-    await axios.patch(`${API_URL}/${id}/descricao`, { descricao: novaDescricao });
-    setEditandoId(null);
-    setNovaDescricao('');
-    carregar();
+    try {
+      const token = localStorage.getItem("token");
+      await axios.patch(
+        `${API_URL}/${id}/descricao`,
+        { descricao: novaDescricao },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setEditandoId(null);
+      setNovaDescricao('');
+      carregar();
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao editar tarefa.");
+    }
   };
 
   useEffect(() => {

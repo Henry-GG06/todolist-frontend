@@ -1,56 +1,58 @@
-import { useState } from 'react';
-import axios from 'axios';
+import { useState } from "react";
+import { useRouter } from "next/router";
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
-  const [erro, setErro] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const router = useRouter();
 
-  const fazerLogin = async () => {
-    try {
-      const res = await axios.post('http://localhost:3001/auth/login', {
-        username: email,
-        password: senha,
-      });
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-      console.log('Login realizado com sucesso', res.data);
-      localStorage.setItem('token', res.data.access_token);
+    const res = await fetch("http://localhost:3001/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
 
-      setErro('');
-    } catch (err: unknown) {
-      console.error('Erro ao fazer login:', err);
-      setErro('E-mail ou senha inválidos');
+    if (res.ok) {
+      const data = await res.json();
+      localStorage.setItem("token", data.access_token);
+      router.push("/");
+    } else {
+      alert("Usuário ou senha inválidos");
     }
   };
 
   return (
-    <div className="p-6 max-w-md mx-auto bg-white rounded shadow space-y-4">
-      <h1 className="text-xl font-bold text-center">Login</h1>
-
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="E-mail"
-        className="w-full p-2 border rounded"
-      />
-
-      <input
-        type="password"
-        value={senha}
-        onChange={(e) => setSenha(e.target.value)}
-        placeholder="Senha"
-        className="w-full p-2 border rounded"
-      />
-
-      <button
-        onClick={fazerLogin}
-        className="bg-blue-600 text-white w-full py-2 rounded"
-      >
-        Entrar
-      </button>
-
-      {erro && <p className="text-red-500 text-center">{erro}</p>}
+    <div className="flex justify-center items-center h-screen bg-cover bg-center"
+      style={{ backgroundImage: "url('/bg.jpg')" }}
+    >
+      <div className="bg-white bg-opacity-90 p-8 rounded-2xl shadow-lg w-96">
+        <h2 className="text-2xl font-bold text-center mb-6">Login</h2>
+        <form onSubmit={handleLogin} className="space-y-4">
+          <input
+            type="text"
+            placeholder="Usuário"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <input
+            type="password"
+            placeholder="Senha"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="submit"
+            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+          >
+            Entrar
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
